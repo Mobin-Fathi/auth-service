@@ -1,5 +1,7 @@
 package com.auth_service.controller;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
@@ -8,27 +10,27 @@ import java.util.Map;
 public class AuthController {
 
     @PostMapping("/login")
-    public Map<String, String> login(@RequestBody Map<String, String> request) {
+    public ResponseEntity<Map<String, String>> login(@RequestBody Map<String, String> request) {
         String username = request.get("username");
         String password = request.get("password");
 
-        // اعتبارسنجی فرضی برای ارائه کلاسی
+        // Validate credentials for SCRUM-5 demo
         if ("admin".equals(username) && "123456".equals(password)) {
-            return Map.of(
+            return ResponseEntity.ok(Map.of(
                     "status", "SUCCESS",
                     "message", "Login successful",
-                    "token", "jwt-token-scrum-5-authenticated"
-            );
+                    "token", "demo-jwt-token-scrum-5"
+            ));
         }
 
-        return Map.of(
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of(
                 "status", "FAILED",
-                "message", "Invalid username or password"
-        );
+                "message", "Invalid credentials"
+        ));
     }
 
     @GetMapping("/status")
-    public String healthCheck() {
-        return "Auth Service is up and ready for SCRUM-5.";
+    public ResponseEntity<String> healthCheck() {
+        return ResponseEntity.ok("Auth Service is running. SCRUM-5 verified.");
     }
 }
